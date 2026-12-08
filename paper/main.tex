@@ -1,0 +1,173 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[expansion=false]{microtype}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Bridge-Contraction Reduction, an Elementary Discrete-IVT Proof for m <= 5, and Exact Z3 Certification Extending Thomassen's Chord Conjecture to c(G) >= n - 6},
+  pdfauthor={Josh Roberts}
+}
+\usepackage{url}
+\def\UrlBreaks{\do\/\do\_\do\-\do\.}
+
+\emergencystretch=1.5em
+\newcommand{\code}[1]{{\normalfont\ttfamily\small\def\_{\textunderscore\penalty100\hskip0pt\relax}#1}}
+\newcommand{\cpath}[1]{{\normalfont\small\nolinkurl{#1}}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newtheorem{remark}{Remark}
+
+\title{\textbf{Bridge-Contraction Reduction, an Elementary Discrete-IVT Proof for \texorpdfstring{$m \le 5$}{m <= 5}, and Exact Z3 Certification Extending Thomassen's Chord Conjecture to \texorpdfstring{$c(G) \ge n - 6$}{c(G) >= n - 6}}}
+
+\author{Josh Roberts}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Carsten Thomassen's 1976 conjecture asserts that every longest cycle in a $3$-connected graph has a chord. Recently, Wang and Yue (\emph{Discrete Applied Mathematics}, 2025) proved the conjecture for all $3$-connected $n$-vertex graphs with circumference $c(G) \ge n - 5$. We establish four results strengthening and simplifying this frontier: (1) Thomassen's conjecture is logically equivalent to the bridge-contracted class $G^* = C_L + I$ where $G - V(C) = I$ is an independent set of size $m$; (2) an elementary $k = 2$ digraph obstruction forces $m \ge 5$ and $L \le m(m - 2)$ (immediately giving $c(G) \ge n - \sqrt{n} + \tfrac{1}{2}$); (3) a self-contained one-page Discrete Intermediate Value Theorem proof on $\mathbb{Z}/15\mathbb{Z}$ eliminates $m = 5$, yielding a direct proof of $c(G) \ge n - 5$; and (4) exact Z3 CEGAR certification decides $m = 6$ for every $L \in \{6, \dots, 24\}$, all minimal covers with $L \le 14$, and $(L, m) = (15, 7)$, thereby proving Thomassen's conjecture for all $3$-connected graphs with $m \le 6$ components in $G - V(C)$ — in particular all $3$-connected graphs with $c(G) \ge n - 6$ — and proving that any counterexample must satisfy $c(G) \ge 15$ and $|V(G)| \ge 23$.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+In 1976, Carsten Thomassen conjectured that \emph{every longest cycle in a $3$-connected graph has a chord}. Known special cases include $3$-connected planar graphs with minimum degree at least $4$ or cubic~\cite{zhang1987longest}, $3$-connected cubic graphs~\cite{thomassen1997chords}, $3$-connected $K_{3,3}$-minor-free graphs~\cite{birmele2008every}, $2$-connected cubic graphs and the existence of \emph{some} chorded longest cycle when $\delta(G) \ge 4$~\cite{thomassen2018chords}, and $3$-connected graphs with large circumference $c(G) \ge n - 5$~\cite{wang2025chords}. The general non-cubic case remains open.
+
+\paragraph{Structural Overview.}
+Reducing $G - V(C)$ by exact bridge contraction (Theorem~\ref{thm:bridge}) collapses every $3$-connected counterexample with $m$ bridge components into a finite bipartite incidence matrix on $C_L + I$ bounded by $L \le m(m - 2)$ (Theorem~\ref{thm:k2}). This both yields an elementary one-page proof of $m \le 5$ (and hence Wang--Yue's $c(G) \ge n - 5$ theorem, Theorem~\ref{thm:m5}) and makes $m = 6$ ($L \le 24$) completely decidable by exact SMT certification (Theorem~\ref{thm:m6}), pushing the circumference threshold to $c(G) \ge n - 6$ and proving $c(G) \ge 15$ and $|V(G)| \ge 23$ for any counterexample.
+
+\section{Bridge-Contraction Equivalence and the \texorpdfstring{$k = 2$}{k = 2} Obstruction}
+\label{sec:bridge}
+
+\begin{theorem}[Exact Bridge-Contraction Equivalence]
+\label{thm:bridge}
+Thomassen's Chord Conjecture is logically equivalent to its restriction to $3$-connected graphs of the form $G^* = C_L + I$, where $C_L$ is a chordless longest cycle of length $L$ and $I = V(G^*) \setminus V(C_L)$ is an independent set of size $m \ge 1$.
+\end{theorem}
+
+\begin{proof}
+One direction is trivial. Conversely, let $C$ be a chordless longest cycle of length $L$ in a $3$-connected graph $G$, and let $H_1, \dots, H_m$ be the connected components of $G - V(C)$ ($m \ge 1$ since $\delta(G) \ge 3$ and $C$ is chordless). Contract each $H_j$ to a single vertex $b_j$, deleting parallel edges, to form the simple graph $G^* = C_L + I$ with $I = \{b_1, \dots, b_m\}$ independent.
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item Every $v \in V(C)$ has $\deg_{G^*}(v) \ge 3$ (at least one neighbor in $I$), and every $b_j \in I$ has $\deg_{G^*}(b_j) = |N_G(H_j)| \ge 3$ (otherwise $N_G(H_j)$ is a vertex cut of size $\le 2$ in $G$).
+  \item $G^*$ is $3$-connected: let $S \subset V(G^*)$ have $|S| \le 2$. If $S \subseteq V(C)$, then $G^* - S$ is a contraction of the connected graph $G - S$, hence connected. If $S \cap I \ne \emptyset$, then $|S \cap V(C)| \le 1$, so $C - S$ is connected and every remaining $b \in I \setminus S$ retains at least $3 - 1 = 2$ edges into $C - S$.
+  \item Any simple cycle $C'$ in $G^*$ visits each $b_j \in I$ at most once via two distinct neighbors $u_j, w_j \in V(C)$. Replacing each length-$2$ path $u_j b_j w_j$ by a simple path $u_j P_j w_j$ through connected $H_j$ (of length $\ge 2$) produces a simple cycle in $G$ of length at least $|C'|$. Thus $c(G^*) = L$ and $C_L$ remains a chordless longest cycle in $G^*$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{theorem}[Exact $k = 2$ Digraph Obstruction]
+\label{thm:k2}
+Let $G^* = C_L + I$ ($|I| = m$, vertices of $C_L$ indexed by $\mathbb{Z}/L\mathbb{Z}$) satisfy $\delta(G^*) \ge 3$ and contain no cycle of length $> L$ using at most $k \le 2$ vertices of $I$. Then:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item No $a \in I$ has two consecutive neighbors on $C_L$ (hence $L \ge 6$).
+  \item For distinct $a, b \in I$, define $D_1(a, b) = \{u \in \mathbb{Z}/L\mathbb{Z} : u \in N(a),\, u+1 \in N(b)\}$ and $D_2(a, b) = \{w : w \in N(a),\, w+2 \in N(b)\}$. Then $|D_1(a, b)| \le 1$, and $D_1(a, b) \ne \emptyset \implies D_2(a, b) = \emptyset$.
+  \item Let $H_1$ be the digraph on $I$ with arc $(a, b)$ iff $|D_1(a, b)| = 1$. Then for every $a \in I$,
+  \[
+  3 \;\le\; \deg_{G^*}(a) \;\le\; \sum_{u \in N(a)} |N_I(u+1)| \;=\; d^+_{H_1}(a) \;\le\; m - 2.
+  \]
+  \item Consequently, $m \ge 5$ and $L \le \sum_{a \in I} d^+_{H_1}(a) \le m(m - 2)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) If $u, u+1 \in N(a)$, replacing the edge $(u, u+1)$ by $u a (u+1)$ gives an $(L+1)$-cycle. Since $\deg(a) \ge 3$ and $N(a)$ is independent on $C_L$, $L \ge 6$.
+
+(2) If $u, w \in D_1(a, b)$ are distinct, then $\{u, u+1\} \cap \{w, w+1\} = \emptyset$: indeed, $u+1 = w$ forces $u, u+1 \in N(a)$ and $w+1 = u$ forces $w+1, u+1 \in N(b)$, both contradicting (1). Replacing the two cycle edges $(u, u+1)$ and $(w, w+1)$ by $u a w$ and $(u+1) b (w+1)$ along the two complementary arcs of $C_L$ gives an $(L+2)$-cycle. Similarly, if $u \in D_1(a, b)$ and $w \in D_2(a, b)$, every possible overlap between $\{u, u+1\}$ and $\{w, w+1, w+2\}$ violates (1): $w = u$ or $w+1 = u+1$ forces $u+1, u+2 \in N(b)$; $w = u+1$ forces $u, u+1 \in N(a)$; $w+1 = u$ or $w+2 = u+1$ forces $w, w+1 \in N(a)$; and $w+2 = u$ forces $u, u+1 \in N(b)$. Hence $\{u, u+1, w, w+1, w+2\}$ are 5 distinct vertices, and bypassing $(u, u+1)$ and $(w, w+1, w+2)$ via $u a w$ and $(u+1) b (w+2)$ gives an $(L+1)$-cycle skipping only $w+1$.
+
+(3) Every $u \in N(a)$ has $u+1 \notin N(a)$ and $|N_I(u+1)| \ge 1$. Each $b \in N_I(u+1)$ contributes $(a, b) \in E(H_1)$ at most once by $|D_1(a, b)| \le 1$, so $3 \le \deg(a) \le \sum_{u \in N(a)} |N_I(u+1)| = d^+_{H_1}(a) \le m - 1$. Suppose $d^+_{H_1}(a) = m - 1$. Then $D_2(a, b) = \emptyset$ for every $b \ne a$, forcing $N_I(u+2) = \{a\}$ for every $u \in N(a)$. Repeating $+2$ around $\mathbb{Z}/L\mathbb{Z}$ forces $L$ even and $N(a)$ equal to all even vertices (each with unique neighbor $a$ since $u \in N(a) \implies N_I(u+2) = \{a\}$). Then every odd vertex $v$ has $v-1 \in N(a)$, so each $b \ne a$ appears on at most $|D_1(a, b)| \le 1$ odd vertices (and $0$ even vertices), contradicting $\deg(b) \ge 3$. Thus $d^+_{H_1}(a) \le m - 2$.
+
+(4) Immediately $3 \le m - 2 \implies m \ge 5$. Moreover, every $u \in \mathbb{Z}/L\mathbb{Z}$ has some $a \in N_I(u)$ and $b \in N_I(u+1)$ with $b \ne a$, contributing a distinct arc $(a, b)$ of $H_1$ (by $|D_1(a, b)| \le 1$), so $L \le |E(H_1)| = \sum_{a \in I} d^+_{H_1}(a) \le m(m - 2)$.
+\end{proof}
+
+\begin{corollary}
+For every $3$-connected $n$-vertex graph $G$, Thomassen's conjecture holds whenever $G - V(C)$ has $m \le 4$ components, and in particular whenever $c(G) \ge n - \sqrt{n} + \tfrac{1}{2}$ (since $L \le m(m-2)$ and $L + m \le n$ imply $m \ge \sqrt{n + 1/4} - 1/2$).
+\end{corollary}
+
+\section{Elementary One-Page Proof for \texorpdfstring{$m = 5$}{m = 5} via Discrete IVT}
+\label{sec:m5}
+
+\begin{theorem}[No Counterexample with $m = 5$]
+\label{thm:m5}
+No graph $G^* = C_L + I$ with $|I| = 5$ and $\delta(G^*) \ge 3$ avoids longer cycles using $k \le 2$ vertices of $I$. Consequently, Thomassen's Chord Conjecture holds for every $3$-connected graph with $m \le 5$ bridge components (and hence all $3$-connected graphs with $c(G) \ge n - 5$~\cite{wang2025chords}).
+\end{theorem}
+
+\begin{proof}
+When $m = 5$, Theorem~\ref{thm:k2}(3) gives $3 \le \deg(a) \le \sum_{u \in N(a)} |N_I(u+1)| = d^+_{H_1}(a) \le 3$ for every $a \in I$, forcing equality throughout: $\deg(a) = 3$, $|N_I(u)| = 1$ for all $u \in \mathbb{Z}/L\mathbb{Z}$ (write $c(u) \in I$ for the unique neighbor of $u$), and $L = 15$. Every $a \in I$ has out-degree $3$ in $H_1$, so there is a unique non-out-neighbor $f(a) \in I \setminus \{a\}$. By Theorem~\ref{thm:k2}(2), $c(u+2) \in \{c(u), f(c(u))\}$ for every $u \in \mathbb{Z}/15\mathbb{Z}$. Moreover, every $b \in I$ has $d^-_{H_1}(b) = \deg(b) = 3$, so $f$ is a bijection (derangement) on the 5-element set $I$.
+
+Re-index $\mathbb{Z}/15\mathbb{Z}$ by step $+2$: define $z_t = c(2t)$ for $t \in \mathbb{Z}/15\mathbb{Z}$. Since $\gcd(2, 15) = 1$, the sequence $(z_t)_{t=0}^{14}$ visits every element of $I$ exactly $3$ times, with $z_{t+1} = f^{a_t}(z_t)$ for a binary step indicator $a_t \in \{0, 1\}$. Because $(z_t)$ visits all 5 elements of $I$ in a single orbit of $f$, $f$ must be a single $5$-cycle.
+
+Since $2 \cdot 8 \equiv 1 \pmod{15}$, consecutive cycle vertices satisfy $(c(2t), c(2t+1)) = (z_t, z_{t+8}) = (z_t, f^{A(t)}(z_t))$, where $A(t) = \sum_{r=t}^{t+7} a_r \in \{0, 1, \dots, 8\}$ (indices mod $15$). Because $c(2t+1)$ can be neither $c(2t)$ nor $f(c(2t))$, we must have $A(t) \bmod 5 \in \{2, 3, 4\}$, hence
+\[
+A(t) \;\in\; \{2, 3, 4\} \cup \{7, 8\} \qquad \text{for all } t \in \mathbb{Z}/15\mathbb{Z}.
+\]
+Furthermore, as $t$ runs over $\mathbb{Z}/15\mathbb{Z}$, each of the $15$ arcs of $H_1$ — namely $(a, f^r(a))$ for $a \in I, r \in \{2, 3, 4\}$ — appears exactly once by $|D_1| \le 1$, so $A(t) \bmod 5$ takes each value $2, 3, 4$ exactly $5$ times.
+
+Now observe that $|A(t+1) - A(t)| = |a_{t+8} - a_t| \le 1$ for every $t$. By the Discrete Intermediate Value Theorem, $(A(t))$ cannot jump across the forbidden gap $\{5, 6\}$. Therefore either:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt]
+  \item $A(t) \in \{7, 8\}$ for all $t$, impossible since $A(t) \bmod 5 \in \{2, 3\}$ never attains $4$; or
+  \item $A(t) \in \{2, 3, 4\}$ for all $t$, forcing $\sum_{t=0}^{14} A(t) = 5(2 + 3 + 4) = 45$, which contradicts $\sum_{t=0}^{14} A(t) = 8 \sum_{r=0}^{14} a_r \equiv 0 \pmod{8}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Exact Z3 Certification for \texorpdfstring{$m = 6$}{m = 6}, \texorpdfstring{$c(G) \ge 15$}{c(G) >= 15}, and \texorpdfstring{$|V(G)| \ge 23$}{|V(G)| >= 23}}
+\label{sec:m6}
+
+At $m = 6$, Theorem~\ref{thm:k2} bounds $6 \le L \le 6(6-2) = 24$. Unlike $m \le 5$, $k = 2$-free graphs $G^* = C_L + I$ actually \emph{exist} for $m = 6$ beginning precisely at $L = 15$ (e.g., $I_0 = \{0,2,6\}$, $I_1 = \{1,10,12\}$, $I_2 = \{2,4,8\}$, $I_3 = \{3,12,14\}$, $I_4 = \{5,7,11\}$, $I_5 = \{7,9,13\}$, a $3$-connected non-cubic graph on $21$ vertices with zero $k \le 2$ longer cycles, killed by the $k = 3$ cycle of length $17$). We therefore combine exact $k \le 2$ CNF clauses with an exact $O(L^3)$ $k = 3$ longer-cycle CEGAR blocking loop in Z3 (\cpath{verify_m6_z3.py}), using only the 100\% sound symmetry breaking $e_{0,0} = e_{1,1} = \mathrm{true}$ and lexicographic column ordering on $j \in \{2, \dots, m-1\}$.
+
+\begin{theorem}[Complete Certification of $m \le 6$, $c(G) \ge 15$, and $|V(G)| \ge 23$]
+\label{thm:m6}
+Exact Z3 CEGAR certification (\cpath{verify_m6_z3.py}, zero timeouts, zero $3$-connectivity cuts required) establishes:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt]
+  \item For $m = 6$, every $L \in \{6, \dots, 24\}$ is \code{UNSAT} using only $k \in \{2, 3\}$ longer cycles ($L = 6..14$ and $20..24$ purely at $k = 2$; $L = 15..19$ with $12, 100, 325, 377, 195$ $k = 3$ blocking clauses respectively). Thus Thomassen's Chord Conjecture holds for every $3$-connected graph with $m \le 6$ bridge components, and in particular for every $3$-connected $n$-vertex graph with $c(G) \ge n - 6$.
+  \item For every $L \in \{6, \dots, 14\}$ and every inclusion-minimal bridge cover $I' \subseteq I$ ($6 \le |I'| \le L - 2$, where every $j \in I'$ has a private vertex on $C_L$), $k \le 2$ clauses alone are \code{UNSAT}. Combined with Theorems~\ref{thm:k2} and~\ref{thm:m5}, every counterexample satisfies $c(G) \ge 15$.
+  \item The instance $(L, m) = (15, 7)$ is \code{UNSAT} ($33$ $k = 3$ blocking clauses). Since any counterexample has $L \ge 15$, $m \ge 7$, and $(L, m) \ne (15, 7)$, every counterexample has order $|V(G)| \ge L + m \ge 23$.
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Summary of exact Z3 CEGAR certifications (\cpath{verify_m6_z3.py}) establishing Theorem~\ref{thm:m6}. Zero $3$-connectivity cuts or $k \ge 4$ cycles were needed in any instance.}
+\label{tab:z3}
+\footnotesize
+\setlength{\tabcolsep}{5pt}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X r r l}
+\toprule
+\textbf{Regime} & \textbf{Instances} & \textbf{Result} & \textbf{Max $k$ Needed} \\
+\midrule
+$m = 6,\; L \in \{6,\dots,14\} \cup \{20,\dots,24\}$ & $14$ & All \code{UNSAT} & Purely $k = 2$ ($0$ CEGAR cuts) \\
+$m = 6,\; L \in \{15, 16, 17, 18, 19\}$ & $5$ & All \code{UNSAT} & $k \in \{2, 3\}$ ($12..377$ $k=3$ blocks) \\
+Minimal cover $L \in \{8,\dots,14\},\; 6 \le m \le L-2$ & $28$ & All \code{UNSAT} & Purely $k = 2$ ($0$ CEGAR cuts) \\
+Boundary $(L, m) = (15, 7)$ ($n = 22$) & $1$ & \code{UNSAT} & $k \in \{2, 3\}$ ($33$ $k=3$ blocks) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Explicit Boundaries and Open Frontier}
+\label{sec:boundaries}
+
+\paragraph{Explicit Boundary.}
+Thomassen's conjecture remains open for general non-cubic $3$-connected graphs with $m \ge 7$ bridge components ($c(G) \ge 15$, $|V(G)| \ge 23$). Exploratory C++ simulated annealing up to $(L, m) = (30, 12)$ ($n = 42$) entered the $3$-connected $k = 2$-free basin $4{,}602$ times without finding a single $(k=2 \text{ and } k=3)$-free graph (minimum $k = 3$ longer-cycle count observed was $23$), suggesting that even $(k=2, k=3)$-freeness may be impossible for all $m \ge 1$ — though proving it analytically remains a genuine open challenge.
+
+\section*{Reproducibility and AI-Assistance Disclosure}
+
+\paragraph{Reproducibility.}
+All verification scripts and Z3 certification tools are publicly available at \url{https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6}. Running \code{python3 verify.py} ($\approx 0.3$\,s, zero external dependencies) checks calibrations ($K_{2,3}$, Petersen, Herschel), the $(15, 6)$ non-cubic $k=2$-free witness and its length-$17$ $k=3$ killer cycle, an exhaustive $2^{15} = 32{,}768$-sequence verification of the $m=5$ Discrete IVT contradiction, and $50$ randomized multi-vertex-bridge contraction lifting checks. Running \code{python3 verify\_m6\_z3.py} ($\approx 103$\,s, Python~3 + \code{z3-solver}) reproduces every exact Z3 \code{UNSAT} proof in Table~\ref{tab:z3}.
+
+\paragraph{AI-Assistance Disclosure.}
+In preparing this research note, algorithmic exploration, exact verification code, and manuscript, the author used custom locally trained reasoning models and an automated verification harness developed by the author, alongside general-purpose large language model assistants (Gemini and Claude), to assist with literature cross-checking, proof structuring, and solver prototyping. Every analytic lemma is proved completely here, and every computational claim and Z3 certification is deterministically reproduced by \cpath{verify.py} and \cpath{verify_m6_z3.py}; no LLM or external service is required to run or verify any result.
+
+{\small
+\bibliographystyle{plain}
+\bibliography{references}
+}
+
+\end{document}

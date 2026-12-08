@@ -1,0 +1,28 @@
+\begin{thebibliography}{1}
+
+\bibitem{birmele2008every}
+\'Etienne Birmel\'e.
+\newblock Every longest circuit of a 3-connected, {$K_{3,3}$}-minor free graph has a chord.
+\newblock {\em Journal of Graph Theory}, 58(4):293--298, 2008.
+
+\bibitem{thomassen1997chords}
+Carsten Thomassen.
+\newblock Chords of longest cycles in cubic graphs.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 71(2):211--214, 1997.
+
+\bibitem{thomassen2018chords}
+Carsten Thomassen.
+\newblock Chords in longest cycles.
+\newblock {\em Journal of Combinatorial Theory, Series B}, 129:148--157, 2018.
+
+\bibitem{wang2025chords}
+Danning Wang and Jun Yue.
+\newblock Chords of longest cycles in 3-connected graphs with some special circumferences.
+\newblock {\em Discrete Applied Mathematics}, 377:541--551, 2025.
+
+\bibitem{zhang1987longest}
+Cun-Quan Zhang.
+\newblock Longest cycles and their chords.
+\newblock {\em Journal of Graph Theory}, 11(4):521--529, 1987.
+
+\end{thebibliography}

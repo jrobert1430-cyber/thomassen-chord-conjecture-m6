@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "repository": "https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6",
+  "status": "PASS",
+  "verified_utc": "2026-12-07T22:25:29Z",
+  "checks": {
+    "verify_py_calibrations_and_m5_discrete_ivt_2_pow_15": "PASS (valid_count = 0 across 32768 sequences; 50/50 lifting checks)",
+    "z3_m6_all_L_6_to_24": {
+      "status": "ALL_UNSAT",
+      "k2_only_L": [6, 7, 8, 9, 10, 11, 12, 13, 14, 20, 21, 22, 23, 24],
+      "k23_L_k3_blocks": {
+        "15": 12,
+        "16": 100,
+        "17": 325,
+        "18": 377,
+        "19": 195
+      },
+      "implies": "c(G) >= n - 6 for all 3-connected graphs"
+    },
+    "z3_minimal_cover_L_8_to_14_all_m_6_to_L_minus_2": {
+      "status": "ALL_UNSAT",
+      "instances": 28,
+      "k3_blocks_needed": 0,
+      "implies": "c(G) >= 15 for any counterexample"
+    },
+    "z3_boundary_L15_m7": {
+      "status": "UNSAT",
+      "k3_blocks": 33,
+      "implies": "|V(G)| >= 23 for any counterexample"
+    },
+    "verify_m6_z3_elapsed_s": 102.64
+  },
+  "verifiers": [
+    "verify.py",
+    "verify_m6_z3.py"
+  ]
+}

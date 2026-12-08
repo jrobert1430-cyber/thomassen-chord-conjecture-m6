@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+title: "Bridge-Contraction Reduction, an Elementary Discrete-IVT Proof for m <= 5, and Exact Z3 Certification Extending Thomassen's Chord Conjecture to c(G) >= n - 6"
+message: "If you use this manuscript or exact verification suite, please cite it as below."
+type: software
+version: "1.0.0"
+date-released: "2026-12-07"
+license: Apache-2.0
+authors:
+  - given-names: Josh
+    family-names: Roberts
+repository-code: "https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6"
+keywords:
+  - "Thomassen conjecture"
+  - "longest cycles"
+  - "chords in cycles"
+  - "3-connected graphs"
+  - "circumference"
+  - "SMT certification"
+abstract: "Exact bridge-contraction equivalence for Thomassen's 1976 chord conjecture, an elementary 1-page Discrete Intermediate Value Theorem proof for at most m <= 5 bridge components (recovering c(G) >= n - 5), and exact Z3 CEGAR certification extending the theorem to m <= 6 (hence c(G) >= n - 6), circumference c(G) >= 15, and order |V(G)| >= 23."
