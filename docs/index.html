@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thomassen's Chord Conjecture — m <= 6, c(G) >= n - 6, and |V(G)| >= 23</title>
+  <meta name="description" content="Bridge-contraction reduction, 1-page Discrete-IVT proof for m <= 5, and exact Z3 CEGAR certification extending Thomassen's 1976 chord conjecture to m <= 6, c(G) >= n - 6, c(G) >= 15, and |V(G)| >= 23.">
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --border: #1e293b;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --danger: #f87171;
+      --ok: #4ade80;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      line-height: 1.65;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 40px 20px 80px;
+    }
+    .eyebrow {
+      color: var(--accent);
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 {
+      font-size: clamp(1.55rem, 3.3vw, 2.15rem);
+      line-height: 1.22;
+      margin: 0 0 14px;
+      color: #f8fafc;
+    }
+    h2 {
+      font-size: 1.25rem;
+      margin: 36px 0 12px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #f8fafc;
+    }
+    p, li { color: var(--text); }
+    .lead {
+      font-size: 1.04rem;
+      color: #cbd5e1;
+      margin-bottom: 20px;
+    }
+    .callout {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin: 22px 0;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .stat {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .stat .k { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat .v { font-size: 1.42rem; font-weight: 700; margin-top: 4px; color: #f8fafc; }
+    .stat .v.bad { color: var(--danger); }
+    .stat .v.good { color: var(--ok); }
+    .stat .v.accent { color: var(--accent); }
+    .stat .v.purple { color: var(--purple); }
+    .stat .s { font-size: 0.82rem; color: var(--muted); margin-top: 2px; }
+    figure {
+      margin: 26px 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    figure img { width: 100%; height: auto; display: block; border-radius: 8px; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 10px; padding: 0 4px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 24px;
+      font-size: 0.92rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    th { background: #172033; color: #cbd5e1; font-weight: 600; }
+    td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+    tr:last-child td { border-bottom: none; }
+    .pill-bad { color: var(--danger); font-weight: 600; }
+    .pill-good { color: var(--ok); font-weight: 600; }
+    .pill-purple { color: var(--purple); font-weight: 600; }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #1e293b;
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #e2e8f0;
+    }
+    pre {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      overflow-x: auto;
+    }
+    pre code { background: none; padding: 0; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .links { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 24px; }
+    .btn {
+      display: inline-block;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+    .btn:hover { background: #263449; text-decoration: none; }
+    footer {
+      margin-top: 48px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="eyebrow">Graph Theory · Structural Reduction · Exact Z3 CEGAR Certification</div>
+  <h1>Thomassen's Chord Conjecture: <code>m &le; 6</code>, <code>c(G) &ge; n - 6</code>, and <code>|V(G)| &ge; 23</code></h1>
+  <p class="lead">Exact bridge-contraction equivalence, an elementary 1-page Discrete Intermediate Value Theorem proof for <code>m &le; 5</code>, and complete Z3 CEGAR certification extending Carsten Thomassen's 1976 conjecture.</p>
+
+  <div class="links">
+    <a class="btn" href="https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6">GitHub Repository</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6/blob/main/paper/main.pdf">Manuscript (PDF)</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6/blob/main/verify.py">verify.py</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6/blob/main/verify_m6_z3.py">verify_m6_z3.py</a>
+    <a class="btn" href="https://github.com/jrobert1430-cyber/thomassen-chord-conjecture-m6/blob/main/verify/verification_receipt.json">verification_receipt.json</a>
+  </div>
+
+  <div class="callout">
+    <strong>Plain-English Bottom Line:</strong> Contracting every connected component of <code>G - V(C)</code> to a single vertex reduces Thomassen's 1976 chord conjecture to 3-connected graphs <code>G* = C_L + I</code> with an independent set <code>I</code> of size <code>m</code>. An exact <code>k = 2</code> digraph obstruction forces <code>m &ge; 5</code> and <code>L &le; m(m - 2)</code>; a 1-page Discrete IVT argument on <code>Z/15Z</code> eliminates <code>m = 5</code> (recovering Wang &amp; Yue's <code>c(G) &ge; n - 5</code>); and exact Z3 CEGAR certifies all 48 boundary cases at <code>m = 6</code> (<code>L = 6..24</code>), minimal covers for <code>L &le; 14</code>, and <code>(15, 7)</code> as <strong>UNSAT</strong> — proving the conjecture for <code>m &le; 6</code> (hence <code>c(G) &ge; n - 6</code>) and forcing any counterexample to satisfy <code>m &ge; 7</code>, <code>c(G) &ge; 15</code>, and <code>|V(G)| &ge; 23</code>.
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="k">Circumference Bound</div>
+      <div class="v good">c(G) &ge; n - 6</div>
+      <div class="s">Improves Wang &amp; Yue 2025 (n - 5)</div>
+    </div>
+    <div class="stat">
+      <div class="k">Counterexample Floor</div>
+      <div class="v accent">c &ge; 15, |V| &ge; 23</div>
+      <div class="s">Any open case needs m &ge; 7</div>
+    </div>
+    <div class="stat">
+      <div class="k">Exact Z3 CEGAR</div>
+      <div class="v purple">48 / 48 UNSAT</div>
+      <div class="s">0 timeouts · ~102.64 s · 0 3-conn cuts</div>
+    </div>
+    <div class="stat">
+      <div class="k">m = 5 Exhaustive Check</div>
+      <div class="v good">0 / 32,768 valid</div>
+      <div class="s">2^15 binary sequences checked</div>
+    </div>
+  </div>
+
+  <figure>
+    <img src="overview.svg" alt="Proof Pipeline and Exact Z3 Certification Frontier for Thomassen's Chord Conjecture">
+    <figcaption><strong>Left:</strong> Four-stage proof and certification pipeline from exact bridge-contraction equivalence (Theorem 1) through the <code>k = 2</code> digraph obstruction (Theorem 2), the <code>m = 5</code> Discrete IVT contradiction (Theorem 3), and exact Z3 CEGAR (Theorem 4). <strong>Right:</strong> Complete certification map across <code>(L, m)</code> isolating the open frontier at <code>m &ge; 7</code>, <code>c(G) &ge; 15</code>, and <code>|V(G)| &ge; 23</code>.</figcaption>
+  </figure>
+
+  <h2>1. Four Exact Structural Results</h2>
+  <ol>
+    <li><strong>Theorem 1 — Exact Bridge-Contraction Equivalence:</strong> Thomassen's Chord Conjecture is logically equivalent to its restriction to 3-connected graphs <code>G* = C_L + I</code>, where <code>C_L</code> is a chordless longest cycle of length <code>L</code> and <code>I = V(G*) \ V(C_L)</code> is an independent set of size <code>m &ge; 1</code>. Contracting each connected component <code>H_j</code> of <code>G - V(C)</code> preserves 3-connectivity and never increases circumference.</li>
+    <li><strong>Theorem 2 — Exact <code>k = 2</code> Digraph Obstruction:</strong> In any <code>G* = C_L + I</code> with <code>&delta;(G*) &ge; 3</code> and no longer cycle using <code>k &le; 2</code> vertices of <code>I</code>, no <code>a &isin; I</code> has consecutive cycle neighbors (forcing <code>L &ge; 6</code>), <code>|D_1(a, b)| &le; 1</code>, and <code>D_1(a, b) &ne; &empty; &rArr; D_2(a, b) = &empty;</code>. In the digraph <code>H_1</code>, every <code>a &isin; I</code> satisfies <code>3 &le; deg(a) &le; d^+(a) &le; m - 2</code>, forcing <code>m &ge; 5</code> and <code>L &le; m(m - 2)</code> (immediately yielding <code>c(G) &ge; n - &radic;n + 1/2</code>).</li>
+    <li><strong>Theorem 3 — 1-Page Discrete IVT Proof for <code>m = 5</code>:</strong> Equality at <code>m = 5</code> forces <code>L = 15</code>, <code>deg(a) = 3</code>, unique cycle neighbors <code>c(u) &isin; I</code>, and a single 5-cycle derangement <code>f</code> on <code>I</code>. Re-indexing <code>Z/15Z</code> by step <code>+2</code> gives an 8-step window sum <code>A(t) &isin; {2, 3, 4} &cup; {7, 8}</code> with <code>|A(t + 1) - A(t)| &le; 1</code>. By the Discrete Intermediate Value Theorem, <code>A(t)</code> cannot jump across <code>{5, 6}</code>: staying in <code>{7, 8}</code> omits residue <code>4 mod 5</code>, while staying in <code>{2, 3, 4}</code> forces <code>&Sigma; A(t) = 5(2 + 3 + 4) = 45 &not;&equiv; 0 (mod 8)</code>.</li>
+    <li><strong>Theorem 4 — Exact Z3 CEGAR Certification:</strong> At <code>m = 6</code>, Theorem 2 bounds <code>6 &le; L &le; 24</code>. Combining exact <code>k &le; 2</code> CNF clauses with an exact <code>O(L^3)</code> <code>k = 3</code> CEGAR blocking loop (<code>verify_m6_z3.py</code>) certifies <code>UNSAT</code> across all 48 target instances with zero timeouts and zero 3-connectivity cuts needed, proving <code>m &le; 6</code>, <code>c(G) &ge; n - 6</code>, <code>c(G) &ge; 15</code>, and <code>|V(G)| &ge; 23</code>.</li>
+  </ol>
+
+  <h2>2. Exact Z3 CEGAR Certification Summary</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Regime</th>
+        <th class="num">Instances</th>
+        <th>Result</th>
+        <th>Max <code>k</code> Needed / Blocking Clauses</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>m = 6, L &isin; {6..14} &cup; {20..24}</code></td>
+        <td class="num">14</td>
+        <td class="pill-good">All UNSAT</td>
+        <td>Purely <code>k = 2</code> (0 CEGAR cuts)</td>
+      </tr>
+      <tr>
+        <td><code>m = 6, L &isin; {15, 16, 17, 18, 19}</code></td>
+        <td class="num">5</td>
+        <td class="pill-purple">All UNSAT</td>
+        <td><code>k &isin; {2, 3}</code> (12, 100, 325, 377, 195 blocks)</td>
+      </tr>
+      <tr>
+        <td>Minimal cover <code>L &isin; {8..14}, 6 &le; m &le; L - 2</code></td>
+        <td class="num">28</td>
+        <td class="pill-good">All UNSAT</td>
+        <td>Purely <code>k = 2</code> (0 CEGAR cuts)</td>
+      </tr>
+      <tr>
+        <td>Boundary <code>(L, m) = (15, 7)</code> (<code>n = 22</code>)</td>
+        <td class="num">1</td>
+        <td class="pill-purple">UNSAT</td>
+        <td><code>k &isin; {2, 3}</code> (33 blocks)</td>
+      </tr>
+    </tbody>
+  </table>
+  <p><strong>Near-miss witness at <code>(L, m) = (15, 6)</code>:</strong> Unlike <code>m &le; 5</code>, <code>k = 2</code>-free 3-connected non-cubic graphs <code>G* = C_L + I</code> do exist starting at <code>L = 15, m = 6</code> (<code>n = 21</code>, max degree <code>4</code>, <code>0</code> longer cycles with <code>k &le; 2</code>), and are killed by an explicit verified <code>k = 3</code> cycle of length <code>17 &gt; 15</code> (checked by <code>verify.py</code>).</p>
+
+  <h2>3. Explicit Open Boundary &amp; Exploratory Search</h2>
+  <ul>
+    <li><strong>Remaining open frontier:</strong> Non-cubic 3-connected graphs with <code>m &ge; 7</code> bridge components, circumference <code>c(G) &ge; 15</code>, and order <code>|V(G)| &ge; 23</code>.</li>
+    <li><strong>Simulated annealing evidence:</strong> Exploratory C++ simulated annealing up to <code>(L, m) = (30, 12)</code> (<code>n = 42</code>) entered the 3-connected <code>k = 2</code>-free basin <code>4,602</code> times without finding a single <code>(k = 2 and k = 3)</code>-free graph (minimum <code>k = 3</code> longer-cycle count observed was <code>23</code>).</li>
+  </ul>
+
+  <h2>4. Assumptions, Verification &amp; How to Challenge / Reproduce</h2>
+  <ul>
+    <li><strong>Fast verification suite (<code>~0.3 s</code>, zero external dependencies):</strong> Checks calibrations (<code>K_{2,3}</code>, Petersen, Herschel) under exact 3-connectivity and circumference semantics, the <code>(15, 6)</code> non-cubic near-miss and its length-17 <code>k = 3</code> cycle, the exhaustive <code>2^15 = 32,768</code> check for Theorem 3, and <code>50</code> randomized multi-vertex-bridge contraction lifting checks.</li>
+    <li><strong>Exact Z3 CEGAR suite (<code>~102.64 s</code>, Python 3 + <code>z3-solver</code>):</strong> Reproduces all 48 exact <code>UNSAT</code> certifications summarized in Table 1 and logged in <code>verify/verification_receipt.json</code>.</li>
+    <li><strong>Audit / falsification hooks:</strong> Symmetry breaking in <code>_build_base_k2_solver</code> fixes <code>e_{0,0} = e_{1,1} = true</code> (sound since consecutive cycle vertices <code>0, 1</code> cannot share a bridge neighbor) and sorts columns <code>2..m-1</code> lexicographically. Every CEGAR cut requires an explicit 6-edge <code>k = 3</code> simple cycle witness from <code>find_k3_longer_witness</code>. Any audit or refutation can directly inspect those two functions in <code>verify_m6_z3.py</code> or test <code>m &ge; 7, L &ge; 16</code> for <code>(k = 2, k = 3)</code>-freeness.</li>
+  </ul>
+  <pre><code>python3 verify.py
+python3 verify_m6_z3.py</code></pre>
+
+  <footer>
+    Josh Roberts (December 2026) · Code: Apache-2.0 · Manuscript prose: CC-BY-4.0 · Key references: Zhang (1987), Thomassen (1997, 2018), Birmelé (2008), Wang &amp; Yue (2025).
+  </footer>
+</main>
+</body>
+</html>

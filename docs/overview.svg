@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" height="400" role="img" aria-label="Thomassen Chord Conjecture Proof Pipeline and Z3 Certification Overview">
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.2; }
+      .card { fill: #111827; stroke: #334155; stroke-width: 1; }
+      .title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 18px; font-weight: 700; fill: #f8fafc; }
+      .subtitle { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 12px; fill: #94a3b8; }
+      .sec-hdr { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 12.5px; font-weight: 700; fill: #38bdf8; letter-spacing: 0.4px; }
+      .card-title { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 12.5px; font-weight: 700; fill: #f8fafc; }
+      .card-body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 11px; fill: #cbd5e1; }
+      .lbl { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 10.5px; font-weight: 600; fill: #cbd5e1; }
+      .cell-txt { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; font-weight: 700; text-anchor: middle; }
+      .foot { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif; font-size: 10px; fill: #64748b; }
+    </style>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="960" height="400" rx="10" />
+
+  <!-- Header -->
+  <text class="title" x="24" y="34">Thomassen's Chord Conjecture: Proof Pipeline &amp; Z3 Certification Frontier</text>
+  <text class="subtitle" x="24" y="53">Bridge-Contraction Reduction (G* = C_L + I)  ·  Discrete IVT (m &lt;= 5)  ·  Exact Z3 CEGAR (m &lt;= 6, c(G) &gt;= 15, |V(G)| &gt;= 23)</text>
+
+  <!-- Left Panel: 4-Stage Proof Pipeline -->
+  <rect class="panel" x="24" y="70" width="444" height="302" rx="10" />
+  <text class="sec-hdr" x="40" y="93">PROOF &amp; CERTIFICATION ARCHITECTURE</text>
+
+  <!-- Stage 1 -->
+  <rect class="card" x="40" y="106" width="412" height="54" rx="7" />
+  <rect x="40" y="106" width="4" height="54" rx="2" fill="#38bdf8" />
+  <text class="card-title" x="54" y="126">Thm 1 · Exact Bridge-Contraction Equivalence</text>
+  <text class="card-body" x="54" y="145">Contract G - V(C) components to I (|I| = m) -&gt; G* = C_L + I, 3-connected</text>
+
+  <!-- Arrow 1->2 -->
+  <line x1="246" y1="160" x2="246" y2="170" stroke="#475569" stroke-width="1.5" />
+  <polygon points="242,167 250,167 246,172" fill="#475569" />
+
+  <!-- Stage 2 -->
+  <rect class="card" x="40" y="172" width="412" height="54" rx="7" />
+  <rect x="40" y="172" width="4" height="54" rx="2" fill="#38bdf8" />
+  <text class="card-title" x="54" y="192">Thm 2 · k = 2 Digraph Obstruction (H_1)</text>
+  <text class="card-body" x="54" y="211">3 &lt;= deg(a) &lt;= d+(a) &lt;= m - 2 forces m &gt;= 5 and L &lt;= m(m - 2)</text>
+
+  <!-- Arrow 2->3 -->
+  <line x1="246" y1="226" x2="246" y2="236" stroke="#475569" stroke-width="1.5" />
+  <polygon points="242,233 250,233 246,238" fill="#475569" />
+
+  <!-- Stage 3 -->
+  <rect class="card" x="40" y="238" width="412" height="54" rx="7" />
+  <rect x="40" y="238" width="4" height="54" rx="2" fill="#4ade80" />
+  <text class="card-title" x="54" y="258">Thm 3 · m = 5 Discrete IVT (1-Page Analytic Proof)</text>
+  <text class="card-body" x="54" y="277">L = 15, A(t) in {2,3,4} U {7,8} -&gt; sum 45 != 0 (mod 8) · 2^15 = 32,768 checked</text>
+
+  <!-- Arrow 3->4 -->
+  <line x1="246" y1="292" x2="246" y2="302" stroke="#475569" stroke-width="1.5" />
+  <polygon points="242,299 250,299 246,304" fill="#475569" />
+
+  <!-- Stage 4 -->
+  <rect class="card" x="40" y="304" width="412" height="54" rx="7" />
+  <rect x="40" y="304" width="4" height="54" rx="2" fill="#a78bfa" />
+  <text class="card-title" x="54" y="324">Thm 4 · Exact Z3 CEGAR Certification (verify_m6_z3.py)</text>
+  <text class="card-body" x="54" y="343">48 / 48 instances UNSAT (0 timeouts, 0 3-conn cuts) in ~102.6 s</text>
+
+  <!-- Right Panel: Exact Certification Map & Quantitative Bounds -->
+  <rect class="panel" x="492" y="70" width="444" height="302" rx="10" />
+  <text class="sec-hdr" x="508" y="93">EXACT CERTIFICATION MAP (L vs m) &amp; FRONTIER</text>
+
+  <!-- Column headers for Matrix -->
+  <text class="lbl" x="623" y="114" text-anchor="middle">L = 6..14</text>
+  <text class="lbl" x="717" y="114" text-anchor="middle">L = 15</text>
+  <text class="lbl" x="802" y="114" text-anchor="middle">L = 16..19</text>
+  <text class="lbl" x="883" y="114" text-anchor="middle">L = 20..24</text>
+
+  <!-- Row 1: m <= 4 -->
+  <text class="lbl" x="508" y="139">m &lt;= 4</text>
+  <rect x="576" y="122" width="344" height="24" rx="5" fill="#064e3b" stroke="#4ade80" stroke-width="1" />
+  <text class="cell-txt" x="748" y="138" fill="#4ade80">PROVED ANALYTICALLY · Thm 2 (3 &lt;= m - 2 fails)</text>
+
+  <!-- Row 2: m = 5 -->
+  <text class="lbl" x="508" y="169">m = 5</text>
+  <rect x="576" y="152" width="94" height="24" rx="5" fill="#064e3b" stroke="#4ade80" stroke-width="1" />
+  <text class="cell-txt" x="623" y="168" fill="#4ade80">Thm 2 (L=15)</text>
+  <rect x="676" y="152" width="82" height="24" rx="5" fill="#064e3b" stroke="#4ade80" stroke-width="1" />
+  <text class="cell-txt" x="717" y="168" fill="#4ade80">IVT (Thm 3)</text>
+  <rect x="764" y="152" width="156" height="24" rx="5" fill="#172554" stroke="#38bdf8" stroke-width="1" />
+  <text class="cell-txt" x="842" y="168" fill="#38bdf8">Impossible: L &lt;= 5(3) = 15</text>
+
+  <!-- Row 3: m = 6 -->
+  <text class="lbl" x="508" y="199">m = 6</text>
+  <rect x="576" y="182" width="94" height="24" rx="5" fill="#064e3b" stroke="#4ade80" stroke-width="1" />
+  <text class="cell-txt" x="623" y="198" fill="#4ade80">Z3 k&lt;=2 (9)</text>
+  <rect x="676" y="182" width="166" height="24" rx="5" fill="#2e1065" stroke="#a78bfa" stroke-width="1" />
+  <text class="cell-txt" x="759" y="198" fill="#c4b5fd">Z3 k=2,3 UNSAT (12..377 cuts)</text>
+  <rect x="848" y="182" width="72" height="24" rx="5" fill="#064e3b" stroke="#4ade80" stroke-width="1" />
+  <text class="cell-txt" x="884" y="198" fill="#4ade80">Z3 k&lt;=2</text>
+
+  <!-- Row 4: m >= 7 -->
+  <text class="lbl" x="508" y="229">m &gt;= 7</text>
+  <rect x="576" y="212" width="94" height="24" rx="5" fill="#064e3b" stroke="#4ade80" stroke-width="1" />
+  <text class="cell-txt" x="623" y="228" fill="#4ade80">Min Cov (28)</text>
+  <rect x="676" y="212" width="82" height="24" rx="5" fill="#2e1065" stroke="#a78bfa" stroke-width="1" />
+  <text class="cell-txt" x="717" y="228" fill="#c4b5fd">(15,7) 33 cuts</text>
+  <rect x="764" y="212" width="156" height="24" rx="5" fill="#450a0a" stroke="#f87171" stroke-width="1" stroke-dasharray="4 3" />
+  <text class="cell-txt" x="842" y="228" fill="#fca5a5">OPEN FRONTIER (|V|&gt;=23)</text>
+
+  <!-- Legend line -->
+  <rect x="508" y="248" width="10" height="10" rx="2" fill="#064e3b" stroke="#4ade80" stroke-width="1" />
+  <text class="subtitle" x="523" y="257">Analytic / Z3 k&lt;=2</text>
+  <rect x="640" y="248" width="10" height="10" rx="2" fill="#2e1065" stroke="#a78bfa" stroke-width="1" />
+  <text class="subtitle" x="655" y="257">Z3 k=2,3 CEGAR</text>
+  <rect x="768" y="248" width="10" height="10" rx="2" fill="#450a0a" stroke="#f87171" stroke-width="1" />
+  <text class="subtitle" x="783" y="257">Open (m&gt;=7, L&gt;=16)</text>
+
+  <!-- Bottom KPI Cards inside Right Panel -->
+  <rect class="card" x="508" y="274" width="200" height="84" rx="7" />
+  <text class="sec-hdr" x="520" y="294" style="font-size: 11px;">CIRCUMFERENCE THRESHOLD</text>
+  <text class="title" x="520" y="322" style="font-size: 20px; fill: #4ade80;">c(G) &gt;= n - 6</text>
+  <text class="card-body" x="520" y="344">Improves Wang &amp; Yue 2025 (n - 5)</text>
+
+  <rect class="card" x="720" y="274" width="200" height="84" rx="7" />
+  <text class="sec-hdr" x="732" y="294" style="font-size: 11px;">COUNTEREXAMPLE FLOOR</text>
+  <text class="title" x="732" y="322" style="font-size: 20px; fill: #38bdf8;">c &gt;= 15, |V| &gt;= 23</text>
+  <text class="card-body" x="732" y="344">Any open case needs m &gt;= 7</text>
+
+  <!-- Footer -->
+  <text class="foot" x="24" y="390">Repo: jrobert1430-cyber/thomassen-chord-conjecture-m6  ·  Reproduce: python3 verify.py &amp;&amp; python3 verify_m6_z3.py</text>
+</svg>
